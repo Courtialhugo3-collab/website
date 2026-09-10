@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: #f7f4ee;
+  color: #201f1d;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Motif "ligne de bornage" : évoque une limite de terrain / ligne de clôture sur un plan. */
+.boundary-line {
+  height: 1px;
+  background-image: linear-gradient(to right, currentColor 60%, transparent 0%);
+  background-size: 14px 1px;
+  background-repeat: repeat-x;
+}
+
+.spec-tag {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
