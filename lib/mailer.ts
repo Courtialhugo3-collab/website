@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { siteConfig } from "./site-config";
 
 export type ContactPayload = {
@@ -9,27 +9,36 @@ export type ContactPayload = {
   message: string;
 };
 
-function getResendClient() {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return null;
-  return new Resend(apiKey);
+function getTransport() {
+  const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || 465);
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!host || !user || !pass) return null;
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465, // 465 = SSL implicite, 587 = STARTTLS
+    auth: { user, pass },
+  });
 }
 
-const fromAddress = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
+const fromAddress =
+  process.env.CONTACT_FROM_EMAIL || process.env.SMTP_USER || siteConfig.email;
 const toAddress = process.env.CONTACT_TO_EMAIL || siteConfig.email;
 
 export async function sendContactNotification(payload: ContactPayload) {
-  const resend = getResendClient();
-  if (!resend) {
+  const transporter = getTransport();
+  if (!transporter) {
     throw new Error(
-      "RESEND_API_KEY manquante : configurez .env.local (voir README.md) pour activer l'envoi d'e-mails."
+      "Configuration SMTP manquante : renseignez SMTP_HOST, SMTP_USER et SMTP_PASS dans .env.local (voir README.md) pour activer l'envoi d'e-mails."
     );
   }
 
-  await resend.emails.send({
-    from: `${siteConfig.name} <${fromAddress}>`,
+  await transporter.sendMail({
+    from: `"${siteConfig.name}" <${fromAddress}>`,
     to: toAddress,
-    reply_to: payload.email,
+    replyTo: payload.email,
     subject: `Nouvelle demande de devis — ${payload.nom}`,
     html: `
       <h2>Nouvelle demande de devis</h2>
@@ -44,11 +53,11 @@ export async function sendContactNotification(payload: ContactPayload) {
 }
 
 export async function sendContactAutoReply(payload: ContactPayload) {
-  const resend = getResendClient();
-  if (!resend) return;
+  const transporter = getTransport();
+  if (!transporter) return;
 
-  await resend.emails.send({
-    from: `${siteConfig.name} <${fromAddress}>`,
+  await transporter.sendMail({
+    from: `"${siteConfig.name}" <${fromAddress}>`,
     to: payload.email,
     subject: `Nous avons bien reçu votre demande — ${siteConfig.name}`,
     html: `

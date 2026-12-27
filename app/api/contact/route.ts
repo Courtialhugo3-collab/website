@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendContactAutoReply, sendContactNotification } from "@/lib/resend";
+import { sendContactAutoReply, sendContactNotification } from "@/lib/mailer";
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
@@ -42,8 +42,9 @@ export async function POST(request: NextRequest) {
     await sendContactNotification(payload);
     await sendContactAutoReply(payload);
   } catch (error) {
-    console.error("Erreur envoi Resend:", error);
-    const isConfigError = error instanceof Error && error.message.includes("RESEND_API_KEY");
+    console.error("Erreur envoi e-mail:", error);
+    const isConfigError =
+      error instanceof Error && error.message.includes("SMTP");
     return NextResponse.json(
       {
         error: isConfigError

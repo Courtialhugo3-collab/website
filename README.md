@@ -29,24 +29,30 @@ cp .env.local.example .env.local
 
 | Variable            | Description                                                                 |
 | -------------------- | ---------------------------------------------------------------------------- |
-| `RESEND_API_KEY`     | Clé API Resend, utilisée pour l'envoi des e-mails du formulaire de contact. |
-| `CONTACT_TO_EMAIL`   | Adresse qui reçoit les demandes de devis (ex: `direction@bcbcloture.fr`).   |
-| `CONTACT_FROM_EMAIL` | Adresse d'expédition (doit appartenir à un domaine vérifié dans Resend).    |
+| `SMTP_HOST`         | Serveur SMTP de la boîte mail OVH (visible dans le manager OVH, offre Zimbra). |
+| `SMTP_PORT`         | Port SMTP : `465` (SSL) ou `587` (STARTTLS).                                  |
+| `SMTP_USER`         | Adresse de la boîte mail, ex: `direction@bcbcloture.fr`.                      |
+| `SMTP_PASS`         | Mot de passe de la boîte mail.                                                |
+| `CONTACT_TO_EMAIL`  | Adresse qui reçoit les demandes de devis (ex: `direction@bcbcloture.fr`).      |
+| `CONTACT_FROM_EMAIL`| Adresse d'expédition (la boîte SMTP ou un alias autorisé).                    |
 
-Sans `RESEND_API_KEY`, le formulaire de contact reste fonctionnel côté interface mais renvoie
+Sans configuration SMTP, le formulaire de contact reste fonctionnel côté interface mais renvoie
 un message d'erreur clair au lieu d'envoyer un e-mail (pas de crash serveur).
 
-## Configurer Resend (envoi des e-mails du formulaire)
+## Configurer l'envoi d'e-mails (SMTP de la boîte OVH Zimbra)
 
-1. Créer un compte sur [resend.com](https://resend.com).
-2. Dans Resend, ajouter le domaine `bcbcloture.fr` puis suivre les instructions pour ajouter
-   les enregistrements DNS (SPF/DKIM) fournis chez le registrar du domaine.
-3. Attendre la vérification du domaine (le statut passe à "Verified" dans Resend).
-4. Générer une clé API dans Resend → API Keys, et la coller dans `RESEND_API_KEY` (`.env.local`
-   en local, puis dans les variables d'environnement de l'hébergement en production).
-5. Une fois le domaine vérifié, mettre `CONTACT_FROM_EMAIL` à une adresse du domaine, par
-   exemple `contact@bcbcloture.fr`. En attendant, `onboarding@resend.dev` peut être utilisé
-   pour tester l'envoi.
+Le formulaire envoie les e-mails via le serveur SMTP de la boîte mail OVH (offre Zimbra),
+avec [nodemailer](https://nodemailer.com). Aucun service externe supplémentaire n'est nécessaire.
+
+1. Dans le manager OVH, créer l'adresse `direction@bcbcloture.fr` dans l'organisation Zimbra
+   (Web Cloud > Emails > Zimbra).
+2. Relever les paramètres SMTP dans les informations générales du service Zimbra
+   (serveur sortant et port).
+3. Copier `.env.local.example` vers `.env.local` et renseigner `SMTP_HOST`, `SMTP_PORT`,
+   `SMTP_USER` et `SMTP_PASS` (en local, puis dans les variables d'environnement de
+   l'hébergement en production).
+4. `CONTACT_FROM_EMAIL` doit être la boîte authentifiée (`SMTP_USER`) ou un alias autorisé
+   sur cette boîte, sinon le serveur SMTP refusera l'envoi.
 
 Le formulaire de contact (`app/api/contact/route.ts`) envoie automatiquement :
 - une notification interne à `CONTACT_TO_EMAIL` avec le détail de la demande ;
@@ -162,11 +168,8 @@ disponible avant la mise en ligne.
 
 - [ ] **Nom de domaine** : acheter/transférer `bcbcloture.fr` chez un registrar (ex: OVH,
       Gandi, Namecheap...) si ce n'est pas déjà fait, et le pointer vers l'hébergement choisi.
-- [ ] **Emails professionnels** : créer les boîtes `direction@bcbcloture.fr` et
-      `contact@bcbcloture.fr` (ou équivalent) chez l'hébergeur mail choisi (Google Workspace,
-      OVH, Infomaniak...).
-- [ ] **Resend** : créer le compte, vérifier le domaine `bcbcloture.fr` (DNS), générer la clé
-      API, renseigner les variables d'environnement (voir section ci-dessus).
+- [ ] **Emails professionnels** : créer la boîte `direction@bcbcloture.fr` dans l'offre
+      Zimbra OVH et renseigner les variables SMTP (voir section ci-dessus).
 - [ ] **Images** : remplacer tous les placeholders, soit par de vraies photos de chantiers, soit
       via les prompts IA fournis ci-dessus (section "Générer les images avec l'IA").
 - [ ] **Adresse postale et SIRET** : compléter `lib/site-config.ts` (champ `address` et
