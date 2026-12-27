@@ -1,0 +1,44 @@
+import { cookies } from "next/headers";
+import {
+  ADMIN_COOKIE,
+  isAdminConfigured,
+  verifySessionToken,
+} from "@/lib/admin-auth";
+import { imageSlots } from "@/lib/image-slots";
+import LoginForm from "./login-form";
+import LogoutButton from "./logout-button";
+import ImageManager from "./image-manager";
+
+export const metadata = {
+  title: "Administration — BCB Clôture",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminPage() {
+  const cookieStore = await cookies();
+  const authenticated = verifySessionToken(cookieStore.get(ADMIN_COOKIE)?.value);
+  const configured = isAdminConfigured();
+
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-12 font-sans text-ink">
+      <header className="mb-10 flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Administration</h1>
+          <p className="mt-1 text-sm text-muted">BCB Clôture — gestion du site</p>
+        </div>
+        {authenticated && <LogoutButton />}
+      </header>
+
+      {!configured ? (
+        <p className="rounded-lg bg-orange-soft p-4 text-sm">
+          L&apos;administration n&apos;est pas configurée : ajoute{" "}
+          <code>ADMIN_PASSWORD</code> dans les variables d&apos;environnement.
+        </p>
+      ) : !authenticated ? (
+        <LoginForm />
+      ) : (
+        <ImageManager slots={imageSlots} />
+      )}
+    </main>
+  );
+}

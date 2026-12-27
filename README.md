@@ -58,6 +58,42 @@ Le formulaire de contact (`app/api/contact/route.ts`) envoie automatiquement :
 - une notification interne à `CONTACT_TO_EMAIL` avec le détail de la demande ;
 - un accusé de réception au client, à l'adresse e-mail qu'il a saisie.
 
+## Interface d'administration (`/admin`)
+
+Une interface protégée par mot de passe permet de remplacer les images du site
+sans toucher à Git ni à Vercel. Chaque remplacement est **commité dans le repo**
+(dans `public/images/`) via l'API GitHub, ce qui déclenche le redéploiement
+automatique Vercel : le site est à jour en environ une minute.
+
+### Configuration
+
+1. Ajouter les variables d'environnement (en local dans `.env.local`, en production
+   dans Vercel > Settings > Environment Variables) :
+
+   | Variable         | Description                                                        |
+   | ---------------- | ------------------------------------------------------------------ |
+   | `ADMIN_PASSWORD` | Mot de passe d'accès à `/admin` (long et unique).                  |
+   | `GITHUB_TOKEN`   | Fine-grained PAT GitHub, limités à ce repo, permission **Contents: Read and write**. |
+   | `GITHUB_REPO`    | `Courtialhugo3-collab/website`.                                     |
+
+2. Pour créer le token : GitHub > Settings > Developer settings > Personal access
+   tokens > Fine-grained tokens > Generate new token → sélectionne uniquement ce
+   repo et la permission Contents en lecture/écriture.
+
+### Utilisation
+
+- Ouvre `/admin`, connecte-toi avec `ADMIN_PASSWORD` (session de 7 jours par cookie
+  sécurisé httpOnly).
+- Pour chaque emplacement : choisis un fichier **JPEG** (5 Mo max), prévisualise-le,
+  puis clique sur **Remplacer**. Respecte le ratio indiqué pour un rendu optimal.
+- La page n'est pas indexée par les moteurs de recherche (`robots: noindex`).
+
+### Limites connues (v1)
+
+- Formats acceptés : JPEG uniquement (tous les emplacements sont des `.jpg`).
+- Les emplacements sont fixes (définis dans `lib/image-slots.ts`) : pas encore
+  d'ajout/suppression d'emplacements ni d'édition de textes depuis l'admin.
+
 ## Remplacer les images placeholders
 
 Toutes les images sont pour l'instant remplacées par des blocs "Photo à ajouter" (composant
