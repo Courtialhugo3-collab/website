@@ -1,0 +1,23 @@
+[
+  {
+    "id": "mme-fabre",
+    "quote": "Devis clair, aucune mauvaise surprise, et une clôture qui tient parfaitement le vent depuis l'installation.",
+    "author": "Mme Fabre",
+    "role": "Particulière, Hérault",
+    "photo": "/images/temoignage.jpg"
+  },
+  {
+    "id": "m-dubois",
+    "quote": "Équipe ponctuelle et sérieuse. Le portail a été posé rapidement et le résultat est impeccable.",
+    "author": "M. Dubois",
+    "role": "Particulier, Hérault",
+    "photo": null
+  },
+  {
+    "id": "domaine-viticole-local",
+    "quote": "Prestation professionnelle du premier contact à la finition. Je recommande sans hésiter.",
+    "author": "Domaine viticole local",
+    "role": "Client professionnel",
+    "photo": null
+  }
+]

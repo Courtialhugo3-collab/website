@@ -3,35 +3,12 @@
 import { useState } from "react";
 import Photo from "@/components/ui/Photo";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
-
-// TODO: remplacer par de vrais avis clients avant mise en ligne.
-const testimonials = [
-  {
-    quote:
-      "Devis clair, aucune mauvaise surprise, et une clôture qui tient parfaitement le vent depuis l'installation.",
-    author: "Mme Fabre",
-    role: "Particulière, Hérault",
-    photo: "/images/temoignage.jpg",
-  },
-  {
-    quote:
-      "Équipe ponctuelle et sérieuse. Le portail a été posé rapidement et le résultat est impeccable.",
-    author: "M. Dubois",
-    role: "Particulier, Hérault",
-    initials: "MD",
-  },
-  {
-    quote:
-      "Prestation professionnelle du premier contact à la finition. Je recommande sans hésiter.",
-    author: "Domaine viticole local",
-    role: "Client professionnel",
-    initials: "DV",
-  },
-];
+import { testimonials, initialsFrom } from "@/lib/content";
 
 export default function Testimonials() {
   const [index, setIndex] = useState(0);
-  const current = testimonials[index];
+  if (testimonials.length === 0) return null;
+  const current = testimonials[index % testimonials.length];
 
   const goTo = (dir: 1 | -1) => {
     setIndex((prev) => (prev + dir + testimonials.length) % testimonials.length);
@@ -59,7 +36,7 @@ export default function Testimonials() {
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-full bg-orange-soft">
               <span className="font-display text-2xl font-bold text-orange">
-                {current.initials}
+                {initialsFrom(current.author)}
               </span>
             </div>
           )}

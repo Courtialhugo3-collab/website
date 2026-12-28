@@ -16,6 +16,50 @@ export function toBase64(text: string) {
   return Buffer.from(text, "utf-8").toString("base64");
 }
 
+export type ReadResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; reason: "not_configured" | "github_error" | "not_found" };
+
+/**
+ * Lit et parse un fichier JSON directement depuis GitHub (pas depuis le bundle) :
+ * garantit de travailler sur l'état à jour même pendant la minute de
+ * redéploiement qui suit une modification via /admin.
+ */
+export async function readJsonFile<T>(path: string): Promise<ReadResult<T>> {
+  const config = getConfig();
+  if (!config) return { ok: false, reason: "not_configured" };
+  const res = await fetch(
+    `${GITHUB_API_URL}/repos/${config.repo}/contents/${path}`,
+    { headers: githubHeaders(config.token) }
+  );
+  if (res.status === 404) return { ok: false, reason: "not_found" };
+  if (!res.ok) {
+    console.error("Erreur GitHub (lecture JSON) :", res.status, await res.text());
+    return { ok: false, reason: "github_error" };
+  }
+  const data = (await res.json()) as { content?: string };
+  if (!data.content) return { ok: false, reason: "github_error" };
+  try {
+    const text = Buffer.from(data.content, "base64").toString("utf-8");
+    return { ok: true, data: JSON.parse(text) as T };
+  } catch {
+    return { ok: false, reason: "github_error" };
+  }
+}
+
+/** Sérialise et committe un fichier JSON (indentation 2 espaces). */
+export async function writeJsonFile(
+  path: string,
+  data: unknown,
+  message: string
+): Promise<CommitResult> {
+  return commitFileToMain({
+    path,
+    contentBase64: toBase64(JSON.stringify(data, null, 2) + "\n"),
+    message,
+  });
+}
+
 type ShaResult = { sha: string } | { notFound: true } | { error: true };
 
 async function getFileSha(

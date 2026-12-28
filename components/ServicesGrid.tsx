@@ -1,14 +1,6 @@
 import Photo from "@/components/ui/Photo";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
-
-const services = [
-  { title: "Grillage rigide", spec: "H.180 · ACIER", src: "/images/services/grillage-rigide.jpg" },
-  { title: "Portail aluminium", spec: "L.400 · ALU", src: "/images/services/portail-aluminium.jpg" },
-  { title: "Grillage souple", spec: "H.150 · SOUPLE", src: "/images/services/grillage-souple.jpg" },
-  { title: "Occultant / brande", spec: "H.180 · BRANDE", src: "/images/services/occultant-brande.jpg" },
-  { title: "Clôture PVC", spec: "H.160 · PVC", src: "/images/services/cloture-pvc.jpg" },
-  { title: "Clôture aluminium", spec: "H.170 · ALU", src: "/images/services/cloture-aluminium.jpg" },
-];
+import { services } from "@/lib/content";
 
 export default function ServicesGrid() {
   return (
@@ -29,12 +21,12 @@ export default function ServicesGrid() {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service, i) => (
-            <RevealOnScroll key={service.title} delay={(i % 3) * 100}>
+            <RevealOnScroll key={service.id} delay={(i % 3) * 100}>
               <div className="group overflow-hidden rounded-[20px] bg-white shadow-sm shadow-ink/5 transition-shadow hover:shadow-md">
                 <div className="relative overflow-hidden">
                   <div className="transition-transform duration-500 group-hover:scale-105">
                     <Photo
-                      src={service.src}
+                      src={service.image}
                       alt={`Clôture type ${service.title}`}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     />

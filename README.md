@@ -91,7 +91,15 @@ automatique Vercel : le site est à jour en environ une minute.
   le **mode absence** (vacances…) avec message dédié et date de retour. Un aperçu en
   direct montre le rendu avec un nom d'exemple. La sauvegarde committe
   `content/site-settings.json` → redéploiement Vercel (~1 minute).
-- **Images** : pour chaque emplacement, choisis un fichier (5 Mo max),
+- **Catégories de clôtures** : modifie le titre, le badge et l'image de chaque carte,
+  réordonne-les avec les flèches ↑↓, ajoute ou supprime une catégorie (image JPEG requise
+  à la création, slug généré automatiquement). Données dans `content/services.json`,
+  lues par `components/ServicesGrid.tsx`.
+- **Avis clients** : modifie la citation, l'auteur, le rôle et la photo de chaque avis
+  (sans photo, les initiales sont affichées), réordonne, ajoute ou supprime.
+  Données dans `content/testimonials.json`, lues par `components/Testimonials.tsx`.
+- **Images** : pour chaque emplacement fixe restant (logo, hero, process, équipe, conseils),
+  choisis un fichier (5 Mo max),
   prévisualise-le, puis clique sur **Remplacer**. Respecte le ratio et le format indiqués.
 - **Logo** : emplacement optionnel en tête de liste. Tant qu'aucune image n'est uploadée,
   l'en-tête affiche le texte « BCB Clôture » ; dès qu'un **PNG** est uploadé, il remplace
@@ -113,8 +121,9 @@ loguée) — un vrai client n'est jamais bloqué à cause d'une panne du service
 ### Limites connues (v1)
 
 - Formats acceptés : JPEG pour les photos, PNG pour le logo (fond transparent conseillé).
-- Les emplacements sont fixes (définis dans `lib/image-slots.ts`) : pas encore
-  d'ajout/suppression d'emplacements ni d'édition de textes depuis l'admin.
+- Les emplacements d'images « fixes » restants sont définis dans `lib/image-slots.ts`.
+- Les textes de sections (titres, paragraphes hors catégories/avis/e-mail) ne sont pas
+  encore éditables depuis l'admin.
 
 ## Remplacer les images placeholders
 

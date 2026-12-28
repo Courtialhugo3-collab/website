@@ -16,7 +16,9 @@ export type ImageSlot = {
 };
 
 /**
- * Emplacements d'images remplaçables depuis /admin.
+ * Emplacements d'images fixes remplaçables depuis /admin (section « Images du site »).
+ * Les images des catégories et des avis clients sont gérées dans leurs sections
+ * dédiées de /admin (ServicesManager / TestimonialsManager).
  * Toute modification de cette liste doit garder `path` dans public/images/.
  */
 export const imageSlots: ImageSlot[] = [
@@ -49,55 +51,6 @@ export const imageSlots: ImageSlot[] = [
     label: "Équipe / chantier",
     ratio: "4:3",
     section: "Pourquoi nous",
-  },
-  {
-    path: "public/images/services/grillage-rigide.jpg",
-    publicUrl: "/images/services/grillage-rigide.jpg",
-    label: "Service — Grillage rigide",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/services/portail-aluminium.jpg",
-    publicUrl: "/images/services/portail-aluminium.jpg",
-    label: "Service — Portail aluminium",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/services/grillage-souple.jpg",
-    publicUrl: "/images/services/grillage-souple.jpg",
-    label: "Service — Grillage souple",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/services/occultant-brande.jpg",
-    publicUrl: "/images/services/occultant-brande.jpg",
-    label: "Service — Occultant brande",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/services/cloture-pvc.jpg",
-    publicUrl: "/images/services/cloture-pvc.jpg",
-    label: "Service — Clôture PVC",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/services/cloture-aluminium.jpg",
-    publicUrl: "/images/services/cloture-aluminium.jpg",
-    label: "Service — Clôture aluminium",
-    ratio: "4:3",
-    section: "Services",
-  },
-  {
-    path: "public/images/temoignage.jpg",
-    publicUrl: "/images/temoignage.jpg",
-    label: "Photo client (témoignage)",
-    ratio: "1:1",
-    section: "Avis",
   },
   {
     path: "public/images/tips/choisir-cloture.jpg",

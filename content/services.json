@@ -1,0 +1,38 @@
+[
+  {
+    "id": "grillage-rigide",
+    "title": "Grillage rigide",
+    "spec": "H.180 · ACIER",
+    "image": "/images/services/grillage-rigide.jpg"
+  },
+  {
+    "id": "portail-aluminium",
+    "title": "Portail aluminium",
+    "spec": "L.400 · ALU",
+    "image": "/images/services/portail-aluminium.jpg"
+  },
+  {
+    "id": "grillage-souple",
+    "title": "Grillage souple",
+    "spec": "H.150 · SOUPLE",
+    "image": "/images/services/grillage-souple.jpg"
+  },
+  {
+    "id": "occultant-brande",
+    "title": "Occultant / brande",
+    "spec": "H.180 · BRANDE",
+    "image": "/images/services/occultant-brande.jpg"
+  },
+  {
+    "id": "cloture-pvc",
+    "title": "Clôture PVC",
+    "spec": "H.160 · PVC",
+    "image": "/images/services/cloture-pvc.jpg"
+  },
+  {
+    "id": "cloture-aluminium",
+    "title": "Clôture aluminium",
+    "spec": "H.170 · ALU",
+    "image": "/images/services/cloture-aluminium.jpg"
+  }
+]
