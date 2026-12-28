@@ -21,6 +21,8 @@ const idleState: SlotState = {
 
 export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
   const [states, setStates] = useState<Record<string, SlotState>>({});
+  // Pour les emplacements optionnels : l'image actuelle est-elle absente ?
+  const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   function setSlotState(path: string, patch: Partial<SlotState>) {
@@ -68,6 +70,8 @@ export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
           message: data.message ?? "Image remplacée.",
           isError: false,
         });
+        // L'image existe désormais : elle ne sera plus considérée comme absente.
+        setMissingImages((previous) => ({ ...previous, [slot.path]: false }));
         if (inputRefs.current[slot.path]) inputRefs.current[slot.path]!.value = "";
       } else {
         setSlotState(slot.path, {
@@ -85,14 +89,48 @@ export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
     }
   }
 
+  async function onDelete(slot: ImageSlot) {
+    if (!window.confirm(`Supprimer l'image de « ${slot.label} » ?`)) return;
+    setSlotState(slot.path, { uploading: true, message: null, isError: false });
+    try {
+      const res = await fetch(
+        `/api/admin/images?slot=${encodeURIComponent(slot.path)}`,
+        { method: "DELETE" }
+      );
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; message?: string; error?: string }
+        | null;
+      if (res.ok && data?.ok) {
+        setMissingImages((previous) => ({ ...previous, [slot.path]: true }));
+        setSlotState(slot.path, {
+          uploading: false,
+          message: data.message ?? "Image supprimée.",
+          isError: false,
+        });
+      } else {
+        setSlotState(slot.path, {
+          uploading: false,
+          message: data?.error ?? "Erreur lors de la suppression.",
+          isError: true,
+        });
+      }
+    } catch {
+      setSlotState(slot.path, {
+        uploading: false,
+        message: "Erreur réseau. Réessaie.",
+        isError: true,
+      });
+    }
+  }
+
   const sections = [...new Set(slots.map((slot) => slot.section))];
 
   return (
     <div className="space-y-10">
       <p className="rounded-lg bg-paper p-4 text-sm text-muted">
-        Choisis une image JPEG (5 Mo max), prévisualise-la puis clique sur
+        Choisis une image (5 Mo max), prévisualise-la puis clique sur
         &laquo;&nbsp;Remplacer&nbsp;&raquo;. Le site sera mis à jour automatiquement dans
-        environ une minute. Respecte le ratio indiqué pour un rendu optimal.
+        environ une minute. Respecte le ratio et le format indiqués pour un rendu optimal.
       </p>
 
       {sections.map((section) => (
@@ -103,22 +141,46 @@ export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
               .filter((slot) => slot.section === section)
               .map((slot) => {
                 const state = states[slot.path] ?? idleState;
+                const showMissingPlaceholder =
+                  slot.optional && missingImages[slot.path] && !state.previewUrl;
                 return (
                   <article
                     key={slot.path}
                     className="rounded-xl border border-clay bg-white p-4 shadow-sm"
                   >
                     <h3 className="text-sm font-semibold">{slot.label}</h3>
-                    <p className="mb-3 text-xs text-muted">Ratio recommandé : {slot.ratio}</p>
+                    <p className="mb-3 text-xs text-muted">
+                      Ratio : {slot.ratio} · Format :{" "}
+                      {(slot.acceptedTypes ?? ["image/jpeg"])
+                        .map((t) => t.replace("image/", "").toUpperCase())
+                        .join(" ou ")}
+                    </p>
 
-                    <div className="mb-3 overflow-hidden rounded-lg bg-paper">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={state.previewUrl ?? slot.publicUrl}
-                        alt={state.previewUrl ? "Prévisualisation" : slot.label}
-                        className="aspect-[4/3] w-full object-cover"
-                      />
-                    </div>
+                    {showMissingPlaceholder ? (
+                      <div className="mb-3 flex aspect-[4/3] items-center justify-center rounded-lg bg-paper p-4 text-center text-xs text-muted">
+                        Aucune image pour le moment — le texte « BCB Clôture » est affiché
+                        dans l&apos;en-tête à la place.
+                      </div>
+                    ) : (
+                      <div className="mb-3 overflow-hidden rounded-lg bg-paper">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={state.previewUrl ?? slot.publicUrl}
+                          alt={
+                            state.previewUrl ? "Prévisualisation" : slot.label
+                          }
+                          className="aspect-[4/3] w-full object-cover"
+                          onError={() => {
+                            if (slot.optional && !state.previewUrl) {
+                              setMissingImages((previous) => ({
+                                ...previous,
+                                [slot.path]: true,
+                              }));
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
                     {state.previewUrl && (
                       <p className="mb-2 text-xs font-semibold text-orange-dark">
                         Prévisualisation — pas encore en ligne
@@ -130,7 +192,7 @@ export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
                         inputRefs.current[slot.path] = element;
                       }}
                       type="file"
-                      accept="image/jpeg"
+                      accept={(slot.acceptedTypes ?? ["image/jpeg"]).join(",")}
                       onChange={(event) =>
                         onFileChange(slot, event.target.files?.[0] ?? null)
                       }
@@ -154,6 +216,16 @@ export default function ImageManager({ slots }: { slots: ImageSlot[] }) {
                         </button>
                       )}
                     </div>
+
+                    {slot.optional && !missingImages[slot.path] && !state.previewUrl && (
+                      <button
+                        onClick={() => onDelete(slot)}
+                        disabled={state.uploading}
+                        className="mt-2 w-full rounded-lg border border-clay px-3 py-2 text-xs text-muted transition hover:border-orange-dark hover:text-orange-dark disabled:opacity-40"
+                      >
+                        Supprimer l&apos;image (revenir au texte)
+                      </button>
+                    )}
 
                     {state.message && (
                       <p

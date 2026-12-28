@@ -10,17 +10,32 @@ const links = [
   { href: "#avis", label: "Avis clients" },
 ];
 
-export default function Header() {
+export default function Header({
+  hasCustomLogo = false,
+}: {
+  hasCustomLogo?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-paper/90 backdrop-blur-sm">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
         <a href="#accueil" className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-orange" aria-hidden="true" />
-          <span className="font-display text-lg font-bold tracking-tight text-ink">
-            BCB Clôture
-          </span>
+          {hasCustomLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/images/logo.png"
+              alt="BCB Clôture"
+              className="h-10 w-auto"
+            />
+          ) : (
+            <>
+              <span className="h-2.5 w-2.5 rounded-full bg-orange" aria-hidden="true" />
+              <span className="font-display text-lg font-bold tracking-tight text-ink">
+                BCB Clôture
+              </span>
+            </>
+          )}
         </a>
 
         <nav className="hidden items-center gap-8 md:flex">

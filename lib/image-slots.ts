@@ -6,14 +6,29 @@ export type ImageSlot = {
   label: string;
   ratio: string;
   section: string;
+  /**
+   * Si true, l'absence d'image est normale (le site affiche un texte de
+   * remplacement) et la suppression depuis /admin est autorisée.
+   */
+  optional?: boolean;
+  /** Types MIME acceptés à l'upload (défaut : ["image/jpeg"]). */
+  acceptedTypes?: string[];
 };
 
 /**
  * Emplacements d'images remplaçables depuis /admin.
- * Toute modification de cette liste doit garder `path` dans public/images/
- * et une extension .jpg (le site référence ces chemins en dur).
+ * Toute modification de cette liste doit garder `path` dans public/images/.
  */
 export const imageSlots: ImageSlot[] = [
+  {
+    path: "public/images/logo.png",
+    publicUrl: "/images/logo.png",
+    label: "Logo — remplace le texte « BCB Clôture » dans l'en-tête",
+    ratio: "libre, fond transparent conseillé",
+    section: "Logo",
+    optional: true,
+    acceptedTypes: ["image/png"],
+  },
   {
     path: "public/images/hero.jpg",
     publicUrl: "/images/hero.jpg",
