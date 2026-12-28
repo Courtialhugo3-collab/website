@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { siteConfig } from "./site-config";
+import { siteSettings } from "./site-settings";
 
 export type ContactPayload = {
   nom: string;
@@ -52,20 +53,35 @@ export async function sendContactNotification(payload: ContactPayload) {
   });
 }
 
+function formatDateFr(isoDate: string) {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
+}
+
 export async function sendContactAutoReply(payload: ContactPayload) {
+  const settings = siteSettings.autoReply;
+  if (!settings.enabled) return;
+
   const transporter = getTransport();
   if (!transporter) return;
+
+  // Mode absence (vacances…) : le message d'absence remplace le message standard.
+  const absence = settings.absence;
+  const rawBody = absence.enabled ? absence.message : settings.body;
+  const returnDate = absence.returnDate ? formatDateFr(absence.returnDate) : "";
+
+  const subject = settings.subject
+    .replace(/\{nom\}/g, payload.nom)
+    .replace(/\{dateRetour\}/g, returnDate);
+  const text = rawBody
+    .replace(/\{nom\}/g, escapeHtml(payload.nom))
+    .replace(/\{dateRetour\}/g, returnDate);
 
   await transporter.sendMail({
     from: `"${siteConfig.name}" <${fromAddress}>`,
     to: payload.email,
-    subject: `Nous avons bien reçu votre demande — ${siteConfig.name}`,
-    html: `
-      <p>Bonjour ${escapeHtml(payload.nom)},</p>
-      <p>Nous avons bien reçu votre demande de devis pour votre projet de clôture.
-      Notre équipe revient vers vous rapidement pour en discuter.</p>
-      <p>À bientôt,<br />L'équipe ${siteConfig.name}<br />${siteConfig.phoneDisplay}</p>
-    `,
+    subject,
+    html: `<p>${text.replace(/\n/g, "<br />")}</p>`,
   });
 }
 

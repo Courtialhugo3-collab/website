@@ -75,6 +75,8 @@ automatique Vercel : le site est à jour en environ une minute.
    | `ADMIN_PASSWORD` | Mot de passe d'accès à `/admin` (long et unique).                  |
    | `GITHUB_TOKEN`   | Fine-grained PAT GitHub, limités à ce repo, permission **Contents: Read and write**. |
    | `GITHUB_REPO`    | `Courtialhugo3-collab/website`.                                     |
+   | `UPSTASH_REDIS_REST_URL`   | URL REST de la base Upstash Redis (rate limiting anti-flood). |
+   | `UPSTASH_REDIS_REST_TOKEN` | Token REST de la base Upstash Redis.                      |
 
 2. Pour créer le token : GitHub > Settings > Developer settings > Personal access
    tokens > Fine-grained tokens > Generate new token → sélectionne uniquement ce
@@ -84,9 +86,25 @@ automatique Vercel : le site est à jour en environ une minute.
 
 - Ouvre `/admin`, connecte-toi avec `ADMIN_PASSWORD` (session de 7 jours par cookie
   sécurisé httpOnly).
-- Pour chaque emplacement : choisis un fichier **JPEG** (5 Mo max), prévisualise-le,
-  puis clique sur **Remplacer**. Respecte le ratio indiqué pour un rendu optimal.
+- **E-mail de confirmation** : active/désactive l'auto-réponse envoyée au client,
+  modifie le sujet et le message (placeholders `{nom}` et `{dateRetour}`), et active
+  le **mode absence** (vacances…) avec message dédié et date de retour. Un aperçu en
+  direct montre le rendu avec un nom d'exemple. La sauvegarde committe
+  `content/site-settings.json` → redéploiement Vercel (~1 minute).
+- **Images** : pour chaque emplacement, choisis un fichier **JPEG** (5 Mo max),
+  prévisualise-le, puis clique sur **Remplacer**. Respecte le ratio indiqué.
 - La page n'est pas indexée par les moteurs de recherche (`robots: noindex`).
+
+## Protection anti-flood (rate limiting)
+
+Le formulaire de contact est limité à **5 soumissions par heure et par IP**, et le
+login admin à **10 tentatives par heure et par IP**, via Upstash Redis
+([console.upstash.com](https://console.upstash.com), offre gratuite). En cas de
+dépassement, l'API répond `429`.
+
+Le rate limiting est **fail-open** : si les variables Upstash ne sont pas configurées
+ou si Redis rencontre une erreur, les requêtes sont laissées passer (l'erreur est
+loguée) — un vrai client n'est jamais bloqué à cause d'une panne du service.
 
 ### Limites connues (v1)
 

@@ -6,8 +6,17 @@ import {
   sessionCookieOptions,
   verifyPassword,
 } from "@/lib/admin-auth";
+import { isAllowed } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
+  // Anti brute-force : 10 tentatives max par heure et par IP.
+  if (!(await isAllowed(request, "login", 10, "1 h"))) {
+    return NextResponse.json(
+      { error: "Trop de tentatives de connexion. Réessaie dans un moment." },
+      { status: 429 }
+    );
+  }
+
   if (!isAdminConfigured()) {
     return NextResponse.json(
       { error: "Administration non configurée (ADMIN_PASSWORD manquant)." },

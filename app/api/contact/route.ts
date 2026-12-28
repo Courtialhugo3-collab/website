@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendContactAutoReply, sendContactNotification } from "@/lib/mailer";
+import { isAllowed } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
+  // Anti-flood : 5 soumissions max par heure et par IP.
+  // Fail-open si Redis n'est pas configuré (voir lib/rate-limit.ts).
+  if (!(await isAllowed(request, "contact", 5, "1 h"))) {
+    return NextResponse.json(
+      {
+        error:
+          "Trop de tentatives. Merci de réessayer dans un moment ou de nous appeler directement.",
+      },
+      { status: 429 }
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();

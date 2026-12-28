@@ -1,0 +1,12 @@
+{
+  "autoReply": {
+    "enabled": true,
+    "subject": "Nous avons bien reçu votre demande — BCB Clôture",
+    "body": "Bonjour {nom},\n\nNous avons bien reçu votre demande de devis pour votre projet de clôture. Notre équipe revient vers vous rapidement pour en discuter.\n\nÀ bientôt,\nL'équipe BCB Clôture\n07 82 02 15 90",
+    "absence": {
+      "enabled": false,
+      "message": "Bonjour {nom},\n\nMerci pour votre demande de devis. Nous sommes actuellement absents et ne pourrons vous répondre qu'à partir du {dateRetour}. Votre demande est bien enregistrée, nous revenons vers vous dès notre retour.\n\nÀ bientôt,\nL'équipe BCB Clôture\n07 82 02 15 90",
+      "returnDate": ""
+    }
+  }
+}

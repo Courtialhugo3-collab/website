@@ -5,9 +5,11 @@ import {
   verifySessionToken,
 } from "@/lib/admin-auth";
 import { imageSlots } from "@/lib/image-slots";
+import { siteSettings } from "@/lib/site-settings";
 import LoginForm from "./login-form";
 import LogoutButton from "./logout-button";
 import ImageManager from "./image-manager";
+import EmailSettings from "./email-settings";
 
 export const metadata = {
   title: "Administration — BCB Clôture",
@@ -37,7 +39,12 @@ export default async function AdminPage() {
       ) : !authenticated ? (
         <LoginForm />
       ) : (
-        <ImageManager slots={imageSlots} />
+        <>
+          <EmailSettings initialSettings={siteSettings} />
+          <hr className="my-10 border-clay" />
+          <h2 className="mb-6 font-display text-2xl font-bold">Images du site</h2>
+          <ImageManager slots={imageSlots} />
+        </>
       )}
     </main>
   );
