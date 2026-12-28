@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE = "bcb_admin_session";
 const SESSION_PAYLOAD = "admin-v1";
@@ -53,3 +54,16 @@ export const sessionCookieOptions = {
   path: "/",
   maxAge: SESSION_MAX_AGE,
 };
+
+/**
+ * Garde côté serveur pour les pages /admin : vérifie la session AVANT de
+ * construire les props passées aux composants. Indispensable en plus du
+ * garde du layout : sans lui, les props (contenus JSON, réglages) sont quand
+ * même sérialisées dans le payload RSC de la réponse, visible dans le code
+ * source de la page même déconnecté.
+ * Module server-only (importe next/headers) : ne pas importer côté client.
+ */
+export async function isAdminAuthenticated(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return verifySessionToken(cookieStore.get(ADMIN_COOKIE)?.value);
+}

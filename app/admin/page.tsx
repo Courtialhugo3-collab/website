@@ -1,70 +1,60 @@
-import { cookies } from "next/headers";
-import {
-  ADMIN_COOKIE,
-  isAdminConfigured,
-  verifySessionToken,
-} from "@/lib/admin-auth";
-import { imageSlots } from "@/lib/image-slots";
-import { siteSettings } from "@/lib/site-settings";
-import { services, testimonials } from "@/lib/content";
-import LoginForm from "./login-form";
-import LogoutButton from "./logout-button";
-import ImageManager from "./image-manager";
-import EmailSettings from "./email-settings";
-import ServicesManager from "./services-manager";
-import TestimonialsManager from "./testimonials-manager";
+import Link from "next/link";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
-export const metadata = {
-  title: "Administration — BCB Clôture",
-  robots: { index: false, follow: false },
-};
+const sections = [
+  {
+    href: "/admin/email",
+    title: "E-mail de confirmation",
+    description:
+      "Activer ou désactiver l'auto-réponse, modifier le sujet et le message, mode absence (vacances) avec date de retour.",
+  },
+  {
+    href: "/admin/categories",
+    title: "Catégories de clôtures",
+    description:
+      "Modifier le titre, le badge et l'image des cartes, les réordonner, en ajouter ou en supprimer.",
+  },
+  {
+    href: "/admin/avis",
+    title: "Avis clients",
+    description:
+      "Gérer les témoignages : citation, auteur, rôle, photo, ordre d'affichage.",
+  },
+  {
+    href: "/admin/images",
+    title: "Images du site",
+    description:
+      "Logo, grande photo d'accueil, photo de pose, équipe et images des conseils.",
+  },
+];
 
-export default async function AdminPage() {
-  const cookieStore = await cookies();
-  const authenticated = verifySessionToken(cookieStore.get(ADMIN_COOKIE)?.value);
-  const configured = isAdminConfigured();
+export default async function AdminHomePage() {
+  // Garde anti-fuite : sans session, ne rien sérialiser dans le payload RSC.
+  if (!(await isAdminAuthenticated())) return null;
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12 font-sans text-ink">
-      <header className="mb-10 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold">Administration</h1>
-          <p className="mt-1 text-sm text-muted">BCB Clôture — gestion du site</p>
-        </div>
-        {authenticated && (
-          <div className="flex items-center gap-2">
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-clay px-4 py-2 text-sm font-semibold text-muted transition hover:border-orange hover:text-orange"
-            >
-              Voir le site ↗
-            </a>
-            <LogoutButton />
-          </div>
-        )}
-      </header>
-
-      {!configured ? (
-        <p className="rounded-lg bg-orange-soft p-4 text-sm">
-          L&apos;administration n&apos;est pas configurée : ajoute{" "}
-          <code>ADMIN_PASSWORD</code> dans les variables d&apos;environnement.
-        </p>
-      ) : !authenticated ? (
-        <LoginForm />
-      ) : (
-        <>
-          <EmailSettings initialSettings={siteSettings} />
-          <hr className="my-10 border-clay" />
-          <ServicesManager initialItems={services} />
-          <hr className="my-10 border-clay" />
-          <TestimonialsManager initialItems={testimonials} />
-          <hr className="my-10 border-clay" />
-          <h2 className="mb-6 font-display text-2xl font-bold">Images du site</h2>
-          <ImageManager slots={imageSlots} />
-        </>
-      )}
-    </main>
+    <div>
+      <h2 className="font-display text-2xl font-bold">Que veux-tu modifier ?</h2>
+      <p className="mt-1 text-sm text-muted">
+        Chaque changement est en ligne environ une minute après enregistrement.
+      </p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {sections.map((section) => (
+          <Link
+            key={section.href}
+            href={section.href}
+            className="group rounded-xl border border-clay bg-white p-5 shadow-sm transition hover:border-orange hover:shadow-md"
+          >
+            <h3 className="font-display text-lg font-bold text-ink group-hover:text-orange">
+              {section.title}
+            </h3>
+            <p className="mt-2 text-sm text-muted">{section.description}</p>
+            <span className="mt-3 inline-block text-sm font-semibold text-orange">
+              Ouvrir →
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

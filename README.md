@@ -85,7 +85,11 @@ automatique Vercel : le site est à jour en environ une minute.
 ### Utilisation
 
 - Ouvre `/admin`, connecte-toi avec `ADMIN_PASSWORD` (session de 7 jours par cookie
-  sécurisé httpOnly).
+  sécurisé httpOnly). L'admin est organisé en sous-pages avec barre de navigation :
+  `/admin` (tableau de bord), `/admin/email`, `/admin/categories`, `/admin/avis`,
+  `/admin/images`. Un bouton « Voir le site ↗ » ouvre le site public.
+- La session est vérifiée dans le layout **et** dans chaque page (garde anti-fuite :
+  sans session, aucun contenu n'est sérialisé dans le payload RSC de la réponse).
 - **E-mail de confirmation** : active/désactive l'auto-réponse envoyée au client,
   modifie le sujet et le message (placeholders `{nom}` et `{dateRetour}`), et active
   le **mode absence** (vacances…) avec message dédié et date de retour. Un aperçu en
