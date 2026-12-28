@@ -250,7 +250,9 @@ disponible avant la mise en ligne.
   `lib/site-config.ts` et `app/layout.tsx`.
 - Données structurées `schema.org` (`HomeAndConstructionBusiness`) dans `lib/metadata.ts`.
 - `sitemap.xml` et `robots.txt` générés automatiquement (`app/sitemap.ts`, `app/robots.ts`).
-- Polices Sora / Inter / IBM Plex Mono auto-hébergées via `next/font` (pas de requête externe
-  bloquante).
+- Polices Sora / Inter / IBM Plex Mono **auto-hébergées** via `next/font/local`
+  (fichiers woff2 commités dans `app/fonts/`) : aucun téléchargement réseau n'est
+  nécessaire au build, contrairement à `next/font/google` qui dépend de
+  fonts.googleapis.com.
 - Une seule balise `<h1>` par page, hiérarchie de titres cohérente, texte alternatif descriptif
   sur les visuels.
