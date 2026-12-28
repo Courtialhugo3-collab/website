@@ -27,7 +27,7 @@ export default function ServicesGrid() {
                   <div className="transition-transform duration-500 group-hover:scale-105">
                     <Photo
                       src={service.image}
-                      alt={`Clôture type ${service.title}`}
+                      alt={`${service.title} — réalisation BCB Clôture dans l'Hérault`}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     />
                   </div>

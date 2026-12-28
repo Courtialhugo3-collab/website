@@ -28,10 +28,21 @@ const plexMono = localFont({
   display: "swap",
 });
 
+// Title optimisé SEO local : le nom + les prestations + la zone géographique
+// (Hérault) apparaissent dans les résultats de recherche. ~65 caractères.
+const seoTitle = `${siteConfig.name} — Clôtures, grillages et portails dans l'Hérault`;
+// Image Open Graph / Twitter Card : photo du hero (1600×1200 px).
+const ogImage = {
+  url: "/images/hero.jpg",
+  width: 1600,
+  height: 1200,
+  alt: "Portail aluminium posé par BCB Clôture dans l'Hérault",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    default: seoTitle,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -51,13 +62,15 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    title: seoTitle,
     description: siteConfig.description,
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    title: seoTitle,
     description: siteConfig.description,
+    images: [ogImage.url],
   },
   robots: {
     index: true,

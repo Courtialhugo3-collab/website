@@ -259,10 +259,14 @@ disponible avant la mise en ligne.
 ## SEO déjà en place
 
 - Génération statique (SSG) de la page d'accueil.
-- Métadonnées (title, description, Open Graph, Twitter Card) centralisées dans
-  `lib/site-config.ts` et `app/layout.tsx`.
-- Données structurées `schema.org` (`HomeAndConstructionBusiness`) dans `lib/metadata.ts`.
-- `sitemap.xml` et `robots.txt` générés automatiquement (`app/sitemap.ts`, `app/robots.ts`).
+- Métadonnées (title, description, Open Graph avec `og:image` — hero.jpg 1600×1200 —,
+  Twitter Card) centralisées dans `lib/site-config.ts` et `app/layout.tsx`.
+- Données structurées `schema.org` (`HomeAndConstructionBusiness`) dans `lib/metadata.ts` :
+  `image`, `contactPoint`, `areaServed`, `priceRange`, etc. Les champs encore en `TODO`
+  dans `site-config.ts` (adresse, SIRET, réseaux sociaux) sont **omises** du JSON-LD
+  automatiquement — ils réapparaîtront dès que les vraies valeurs seront renseignées.
+- `sitemap.xml` et `robots.txt` générés automatiquement (`app/sitemap.ts`, `app/robots.ts`) ;
+  `robots.txt` référence le sitemap et interdit le crawl de `/admin` et `/api`.
 - Polices Sora / Inter / IBM Plex Mono **auto-hébergées** via `next/font/local`
   (fichiers woff2 commités dans `app/fonts/`) : aucun téléchargement réseau n'est
   nécessaire au build, contrairement à `next/font/google` qui dépend de

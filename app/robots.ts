@@ -6,6 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      // Panel d'administration et API : ne pas indexer ni crawler.
+      disallow: ["/admin", "/api"],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };

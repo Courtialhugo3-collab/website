@@ -4,7 +4,7 @@ export const siteConfig = {
   url: "https://bcbcloture.fr",
   tagline: "Installation et rénovation de clôtures et portails",
   description:
-    "BCB Clôture installe et rénove clôtures, grillages et portails dans l'Hérault. Devis gratuit, matériaux robustes, pose soignée par des professionnels locaux.",
+    "BCB Clôture installe et rénove clôtures, grillages et portails dans l'Hérault. Devis gratuit, matériaux robustes, pose soignée par des professionnels.",
   phone: "+33782021590",
   phoneDisplay: "07 82 02 15 90",
   email: "direction@bcbcloture.fr",

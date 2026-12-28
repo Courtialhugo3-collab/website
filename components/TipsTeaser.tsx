@@ -7,18 +7,21 @@ const tips = [
     description:
       "PVC, aluminium, grillage rigide... chaque matériau a ses atouts selon votre terrain et votre budget.",
     src: "/images/tips/choisir-cloture.jpg",
+    alt: "Échantillons de matériaux de clôture : aluminium, PVC, bois et grillage, présentés sur une table en bois clair",
   },
   {
     title: "Préparer son terrain",
     description:
       "Un terrain bien préparé avant la pose garantit une clôture stable et durable dans le temps.",
     src: "/images/tips/preparer-terrain.jpg",
+    alt: "Terrain de jardin tracé au cordeau avec piquets avant l'installation d'une clôture",
   },
   {
     title: "Entretenir sa clôture",
     description:
       "Quelques gestes simples permettent de prolonger la durée de vie de votre clôture ou portail.",
     src: "/images/tips/entretenir-cloture.jpg",
+    alt: "Nettoyage d'une lame de clôture aluminium avec un chiffon et un produit d'entretien doux",
   },
 ];
 
@@ -39,7 +42,7 @@ export default function TipsTeaser() {
               <div className="h-full overflow-hidden rounded-[20px] border border-ink/10 bg-paper">
                 <Photo
                   src={tip.src}
-                  alt={tip.title}
+                  alt={tip.alt}
                   aspect="aspect-[16/10]"
                   sizes="(min-width: 768px) 33vw, 100vw"
                 />
