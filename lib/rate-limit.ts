@@ -25,8 +25,18 @@ function getLimiter(limit: number, window: Duration): Ratelimit | null {
 }
 
 export function getClientIp(request: Request): string {
+  // Vercel ajoute l'IP réelle du client EN FIN de X-Forwarded-For : les
+  // entrées précédentes peuvent être forgées par le client (rotation d'IP
+  // pour contourner le rate limiting). On prend donc la DERNIÈRE entrée.
   const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
+  if (forwarded) {
+    const entries = forwarded
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (entries.length > 0) return entries[entries.length - 1];
+  }
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
 /**

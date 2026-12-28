@@ -32,12 +32,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // Anti-spam simple : une soumission en moins de 2s après affichage est suspecte.
-  if (typeof startedAt === "string") {
-    const elapsed = Date.now() - Number(startedAt);
-    if (Number.isFinite(elapsed) && elapsed < 2000) {
-      return NextResponse.json({ error: "Formulaire soumis trop rapidement." }, { status: 400 });
-    }
+  // Anti-spam : startedAt est posé côté client à l'affichage du formulaire.
+  // On l'exige présent et borné (2 s à 24 h) — un bot qui l'omet ou le forge
+  // grossièrement est rejeté. Reste contournable par un bot déterminé :
+  // c'est un filtre contre les bots naïfs, pas une barrière principale
+  // (celle-ci = rate limiting par IP).
+  const startedAtMs = Number(startedAt);
+  if (typeof startedAt !== "string" || !Number.isFinite(startedAtMs)) {
+    return NextResponse.json({ error: "Formulaire invalide." }, { status: 400 });
+  }
+  const elapsed = Date.now() - startedAtMs;
+  if (elapsed < 2000 || elapsed > 86_400_000) {
+    return NextResponse.json(
+      { error: "Formulaire soumis trop rapidement ou session expirée. Merci de réessayer." },
+      { status: 400 }
+    );
   }
 
   if (!nom || !telephone || !email || !adresse || !message) {
@@ -47,6 +56,34 @@ export async function POST(request: NextRequest) {
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailPattern.test(email)) {
     return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
+  }
+
+  // Limites de longueur (anti-spam + protection des e-mails générés).
+  if (
+    nom.length > 100 ||
+    telephone.length > 30 ||
+    email.length > 254 ||
+    adresse.length > 200 ||
+    message.length > 2000
+  ) {
+    return NextResponse.json({ error: "Un ou plusieurs champs sont trop longs." }, { status: 400 });
+  }
+
+  // Rejet des caractères de contrôle : defense-in-depth contre l'injection
+  // d'en-têtes e-mail (nodemailer neutralise déjà les CRLF, on ne compte pas
+  // dessus uniquement). nom/telephone/email/adresse : TOUS les caractères de
+  // contrôle sont refusés (y compris \r \n \t). Le message autorise \n et \t
+  // (sauts de ligne légitimes) mais refuse \r et les autres.
+  const controlChars = /[\x00-\x1F\x7F]/;
+  const controlCharsInMessage = /[\x00-\x08\x0B-\x1F\x7F]/;
+  if (
+    controlChars.test(nom) ||
+    controlChars.test(telephone) ||
+    controlChars.test(email) ||
+    controlChars.test(adresse) ||
+    controlCharsInMessage.test(message)
+  ) {
+    return NextResponse.json({ error: "Caractères invalides dans le formulaire." }, { status: 400 });
   }
 
   const payload = { nom, telephone, email, adresse, message };

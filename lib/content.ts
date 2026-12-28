@@ -59,7 +59,15 @@ export function initialsFrom(author: string): string {
     .join("");
 }
 
-/** "/images/services/x.jpg" → "public/images/services/x.jpg" (chemin repo). */
+/**
+ * "/images/services/x.jpg" → "public/images/services/x.jpg" (chemin repo).
+ * Defense-in-depth : les JSON de contenu peuvent être modifiés hors /admin
+ * (commit direct sur GitHub) — on refuse tout chemin hors /images/ ou avec
+ * traversée de répertoire avant de l'utiliser pour committer/supprimer.
+ */
 export function repoPath(publicPath: string): string {
+  if (!publicPath.startsWith("/images/") || publicPath.includes("..")) {
+    throw new Error(`Chemin d'image invalide refusé : ${publicPath}`);
+  }
   return `public${publicPath}`;
 }

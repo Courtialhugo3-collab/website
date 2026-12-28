@@ -111,6 +111,23 @@ automatique Vercel : le site est à jour en environ une minute.
   (suppression du fichier via l'API GitHub → redéploiement).
 - La page n'est pas indexée par les moteurs de recherche (`robots: noindex`).
 
+## Sécurité
+
+- Session admin : cookie httpOnly signé HMAC, comparaison timing-safe, garde dans le
+  layout **et** dans chaque page (anti-fuite du payload RSC).
+- Rate limiting : l'IP client est lue en **dernière** entrée de `X-Forwarded-For`
+  (celle ajoutée par le proxy Vercel — les entrées précédentes sont forgeables).
+- Formulaire de contact : honeypot, `startedAt` obligatoire et borné (2 s – 24 h),
+  limites de longueur par champ, rejet des caractères de contrôle (anti-injection
+  d'en-têtes e-mail, en complément du nettoyage de nodemailer).
+- En-têtes HTTP de sécurité dans `next.config.js` : `X-Content-Type-Options`,
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS.
+  CSP volontairement absente (Next.js injecte des scripts inline — à mettre en
+  place par nonce dans une itération dédiée).
+- `.gitignore` couvre `.env*` (avec exception pour `.env*.example`).
+- Audit de sécurité externe (agent) : rapport complet dans l'historique de session ;
+  packs B (session durcie avec SESSION_SECRET) et C (CAPTCHA Turnstile) non implémentés.
+
 ## Protection anti-flood (rate limiting)
 
 Le formulaire de contact est limité à **5 soumissions par heure et par IP**, et le
